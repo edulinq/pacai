@@ -1,7 +1,7 @@
 """
 A simple HTTP server for viewing the results of a Capture tournament in a web browser.
 
-The web UI ('--ui-dir') is copied into a temporary directory and served from there,
+The web UI ('--ui-dir') is copied into a 'code' directory inside a temporary directory and served from there,
 so the original UI and tournament output files are never modified.
 If '--tournament-output-dir' is given, the copy's 'tournament-output' directory is replaced
 with a link to it. Otherwise, the UI's existing 'tournament-output' directory is served as is.
@@ -18,6 +18,7 @@ import pacai.core.log
 
 DEFAULT_UI_DIR: str = os.getcwd()
 DEFAULT_RESULTS_DIR: str = os.path.join("tournament-output")
+UI_CODE_DIR: str = 'code'
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     """ A request handler that serves static files from 'ui_dir'. """
@@ -32,8 +33,9 @@ def run(args: argparse.Namespace) -> int:
 
     base_temp_dir = edq.util.dirent.get_temp_dir(prefix = 'pacai-capture-tournament-')
     ui_root_dir = os.path.abspath(args.ui_dir)
-    ui_tournament_output_temp_dir = os.path.join(base_temp_dir, DEFAULT_RESULTS_DIR)
-    edq.util.dirent.copy(ui_root_dir, base_temp_dir)
+    ui_temp_dir = os.path.join(base_temp_dir, UI_CODE_DIR)
+    ui_tournament_output_temp_dir = os.path.join(ui_temp_dir, DEFAULT_RESULTS_DIR)
+    edq.util.dirent.copy(ui_root_dir, ui_temp_dir)
 
     tournament_output_dir = os.path.join(ui_root_dir, DEFAULT_RESULTS_DIR)
     if (args.tournament_output_dir is not None):
@@ -41,13 +43,13 @@ def run(args: argparse.Namespace) -> int:
         edq.util.dirent.remove(ui_tournament_output_temp_dir)
         os.symlink(tournament_output_dir, ui_tournament_output_temp_dir, target_is_directory = True)
 
-    Handler.ui_dir = base_temp_dir
+    Handler.ui_dir = ui_temp_dir
     with http.server.HTTPServer(("", args.port), Handler) as httpd:
 
         url = f"http://127.0.0.1:{args.port}"
 
         print()
-        print(f"Serving files from: {base_temp_dir}")
+        print(f"Serving files from: {ui_temp_dir}")
         print(f"Using the results from: {tournament_output_dir}")
         print(f"Using the web UI from: {ui_root_dir}")
         print(f"Open in your browser: {url}")
