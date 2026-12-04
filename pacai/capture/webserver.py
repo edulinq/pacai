@@ -4,7 +4,7 @@ A simple HTTP server for viewing the results of a Capture tournament in a web br
 The web UI ('--ui-dir') is copied into a 'code' directory inside a temporary directory and served from there,
 so the original UI and tournament output files are never modified.
 If '--tournament-output-dir' is given, the copy's 'tournament-output' directory is replaced
-with a link to it. Otherwise, the UI's existing 'tournament-output' directory is served as is.
+with a link to it. Otherwise, the UI's existing 'tournament-output' directory is left as is.
 """
 
 import argparse
@@ -77,7 +77,7 @@ def set_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument('--tournament-output-dir', dest = 'tournament_output_dir',
             action = 'store', type = str, default = None,
             help = ('The directory with the tournament output (results, logs, etc.) for the web UI to display.'
-                    + f" Served instead of the UI's '{DEFAULT_RESULTS_DIR}' directory."))
+                    + f" Used instead of the UI's '{DEFAULT_RESULTS_DIR}' directory."))
 
     parser.add_argument('--port', dest = 'port',
             action = 'store', type = int, default = 8000,
