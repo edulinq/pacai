@@ -1,0 +1,9 @@
+{
+    "cli": "pacai.capture.webserver",
+    "arguments": [
+        "--help"
+    ],
+    "error": true
+}
+---
+builtins.SystemExit: 0
