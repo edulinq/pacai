@@ -72,7 +72,8 @@ def set_cli_args(parser: argparse.ArgumentParser) -> None:
 
     parser.add_argument('--ui-dir', dest = 'ui_dir',
             action = 'store', type = str, default = DEFAULT_UI_DIR,
-            help = 'The directory containing the web UI files to serve (default: %(default)s).')
+            help = ('The directory containing the web UI files to serve.'
+                    + ' Defaults to the current directory (default: %(default)s).'))
 
     parser.add_argument('--tournament-output-dir', dest = 'tournament_output_dir',
             action = 'store', type = str, default = None,
